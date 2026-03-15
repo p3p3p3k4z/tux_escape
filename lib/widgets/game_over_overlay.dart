@@ -8,6 +8,7 @@ class GameOverOverlay extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Dibujar alerta de fallo crítico y opción de reinicio
     return Container(
       color: const Color(0xff1d2021).withOpacity(0.97),
       child: Center(

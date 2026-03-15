@@ -12,6 +12,7 @@ class _SelectionScreenState extends State<SelectionScreen> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    // Cachear recursos gráficos para evitar latencia en carga
     final sprites = [
       'tux.png', 'windows.png', 'nvidia.png', 'apple.png', 'oracle.png',
       'blob.png', 'robot.png', 'debian.png', 'fedora.png', 'arch.png',
@@ -32,10 +33,12 @@ class _SelectionScreenState extends State<SelectionScreen> {
         ),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
-          crossAxisAlignment: CrossAxisAlignment.center, // Ensure centering
+          crossAxisAlignment: CrossAxisAlignment.center,
           children: [
+            // Icono estético de terminal hacker
             const Icon(Icons.terminal, color: Color(0xffb8bb26), size: 100),
             const SizedBox(height: 20),
+            // Título principal del sistema
             const Text(
               'TuxEscape',
               textAlign: TextAlign.center,
@@ -48,6 +51,7 @@ class _SelectionScreenState extends State<SelectionScreen> {
               ),
             ),
             const SizedBox(height: 8),
+            // Estado de operación actual (Centrado)
             const Text(
               'REPARANDO KERNEL',
               textAlign: TextAlign.center,
@@ -60,6 +64,7 @@ class _SelectionScreenState extends State<SelectionScreen> {
               ),
             ),
             const SizedBox(height: 80),
+            // Acción principal: Iniciar montaje del kernel
             SizedBox(
               width: 260,
               height: 64,
@@ -91,6 +96,7 @@ class _SelectionScreenState extends State<SelectionScreen> {
               ),
             ),
             const SizedBox(height: 50),
+            // Logs informativos del estado de sensores
             const Text(
               "SISTEMA DE SENSORES: ACTIVO\nDISPATCH_PATCH(TAP_INPUT)",
               textAlign: TextAlign.center,

@@ -25,17 +25,21 @@ class _GameScreenState extends State<GameScreen> {
     startGame();
   }
 
+  // Configurar listeners de sensores y bucle de juego
   void startGame() {
     controller.startGame();
 
+    // Vincular acelerómetro al movimiento de Tux
     accelerometerSubscription = accelerometerEvents.listen((AccelerometerEvent event) {
       if (mounted) controller.updateTuxPosition(event.x, event.y);
     });
 
+    // Arrancar el motor de actualización a 60 FPS
     gameTimer = Timer.periodic(const Duration(milliseconds: 16), (timer) {
       if (mounted) controller.updateGame();
     });
     
+    // Escuchar cambios de estado para redibujar UI
     controller.addListener(() {
       if (mounted) setState(() {});
     });
@@ -57,7 +61,7 @@ class _GameScreenState extends State<GameScreen> {
       body: SafeArea(
         child: Column(
           children: [
-            // Top Bar
+            // Panel de control superior (Pausa y Salida)
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
               child: Row(
@@ -83,7 +87,7 @@ class _GameScreenState extends State<GameScreen> {
                 ],
               ),
             ),
-            // HUD
+            // Visualización de métricas en tiempo real (HUD)
             Container(
               margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 5),
               padding: const EdgeInsets.all(12),
@@ -107,7 +111,7 @@ class _GameScreenState extends State<GameScreen> {
             Text("NÚCLEO_MÁXIMO: ${controller.highScore}", 
               style: const TextStyle(color: Color(0xff928374), fontSize: 12, fontFamily: 'monospace')),
             const SizedBox(height: 10),
-            // Game Area
+            // Contenedor dinámico del área de juego con escalado de coordenadas
             Expanded(
               child: LayoutBuilder(
                 builder: (context, constraints) {
@@ -122,6 +126,7 @@ class _GameScreenState extends State<GameScreen> {
                     child: GestureDetector(
                       behavior: HitTestBehavior.opaque,
                       onTapDown: (details) {
+                        // Calcular coordenadas lógicas para el disparo desde el punto táctil
                         RenderBox renderBox = context.findRenderObject() as RenderBox;
                         Offset localOffset = renderBox.globalToLocal(details.globalPosition);
                         
@@ -143,6 +148,7 @@ class _GameScreenState extends State<GameScreen> {
                         child: Stack(
                           clipBehavior: Clip.none,
                           children: [
+                            // Dibujar bits de fondo Matrix
                             ...controller.backgroundBits.map((bit) => Positioned(
                               left: bit.x * scale,
                               top: bit.y * scale,
@@ -150,7 +156,7 @@ class _GameScreenState extends State<GameScreen> {
                                 style: TextStyle(color: const Color(0xffb8bb26).withOpacity(0.08), fontSize: 12 * scale)),
                             )),
 
-                            // Portal (Purple Swirl)
+                            // Dibujar portal de salida (Remolino Púrpura)
                             Positioned(
                               left: controller.portalX * scale,
                               top: controller.portalY * scale,
@@ -165,15 +171,17 @@ class _GameScreenState extends State<GameScreen> {
                               ),
                             ),
 
-                            // Entities
+                            // Renderizar enemigos activos
                             ...controller.enemies.map((e) => Positioned(
                               left: e.x * scale, top: e.y * scale, 
                               child: SizedBox(width: e.size * scale, height: e.size * scale, child: e.build())
                             )),
+                            // Renderizar items de poder
                             ...controller.powerups.map((pw) => Positioned(
                               left: pw.x * scale, top: pw.y * scale, 
                               child: SizedBox(width: pw.size * 2 * scale, height: pw.size * 2 * scale, child: pw.build())
                             )),
+                            // Renderizar proyectiles de colores
                             ...controller.projectiles.map((p) => Positioned(
                               left: p.x * scale, top: p.y * scale, 
                               child: Container(
@@ -182,7 +190,7 @@ class _GameScreenState extends State<GameScreen> {
                               )
                             )),
 
-                            // Player
+                            // Dibujar a Tux con escudo dinámico (Brillo Rojo)
                             Positioned(
                               left: controller.tuxX * scale,
                               top: controller.tuxY * scale,
@@ -207,6 +215,7 @@ class _GameScreenState extends State<GameScreen> {
                               ),
                             ),
                             
+                            // Superposición de estado de pausa
                             if (controller.isPaused) 
                               Container(
                                 color: const Color(0xff1d2021).withOpacity(0.8),
@@ -216,6 +225,7 @@ class _GameScreenState extends State<GameScreen> {
                                 ),
                               ),
 
+                            // Superposición de fin de partida
                             if (controller.isGameOver) 
                               Positioned.fill(
                                 child: GameOverOverlay(depth: controller.depth, onRestart: controller.startGame)

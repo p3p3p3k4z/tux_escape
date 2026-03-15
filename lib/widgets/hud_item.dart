@@ -8,12 +8,13 @@ class HudItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Dibujar etiquetas y valores de monitorización
     return Column(
       children: [
         Text(
           label.toUpperCase(),
           style: const TextStyle(
-            color: Color(0xffb8bb26), // Cyber Green
+            color: Color(0xffb8bb26), 
             fontSize: 13,
             fontWeight: FontWeight.bold,
             fontFamily: 'monospace',

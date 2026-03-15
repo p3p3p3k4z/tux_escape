@@ -10,7 +10,7 @@ import '../models/projectile.dart';
 import '../models/binary_bit.dart';
 
 class GameController extends ChangeNotifier {
-  // Game states
+  // Manejo de estados principales del sistema
   bool isGameOver = false;
   bool isPaused = false;
   int score = 0;
@@ -18,7 +18,7 @@ class GameController extends ChangeNotifier {
   int depth = 1;
   int highScore = 0;
 
-  // Character positions
+  // Localización y física de Tux
   double tuxX = 0;
   double tuxY = 0;
   double tuxSize = 60.0;
@@ -29,42 +29,42 @@ class GameController extends ChangeNotifier {
   double inertiaX = 0;
   double inertiaY = 0;
 
-  // Portal position
+  // Parámetros del portal de reparación
   double portalX = 0;
   double portalY = 0;
   double portalSize = 60.0;
 
-  // Calibration
+  // Offset para calibración de sensores
   double offsetX = 0;
   double offsetY = 0;
 
-  // Game area constraints
+  // Dimensiones del área de ejecución lógica
   double boxWidth = 600.0;
   double boxHeight = 800.0;
 
-  // Entities
+  // Gestión de entidades y pooling de procesos
   List<Enemy> enemies = [];
   List<Powerup> powerups = [];
   List<Projectile> projectiles = [];
   final List<Projectile> projectilePool = [];
 
-  // Background
+  // Elementos estéticos de fondo
   List<BinaryBit> backgroundBits = [];
 
   int frameCount = 0;
   double baseSpawnRate = 60;
 
-  // Audio Players
+  // Controladores de salida de audio
   final AudioPlayer sfxPlayer = AudioPlayer();
   final AudioPlayer musicPlayer = AudioPlayer();
 
   final List<Color> gruvboxColors = [
-    const Color(0xfffabd2f), // Yellow
-    const Color(0xfffe8019), // Orange
-    const Color(0xff458588), // Blue
-    const Color(0xffb16286), // Purple
+    const Color(0xfffabd2f), // Amarillo
+    const Color(0xfffe8019), // Naranja
+    const Color(0xff458588), // Azul
+    const Color(0xffb16286), // Púrpura
     const Color(0xff8ec07c), // Aqua
-    const Color(0xfffb4934), // Red
+    const Color(0xfffb4934), // Rojo
   ];
 
   GameController() {
@@ -73,6 +73,7 @@ class GameController extends ChangeNotifier {
     randomizePortal();
   }
 
+  // Interrumpir o reanudar el flujo del juego
   void togglePause() {
     isPaused = !isPaused;
     if (isPaused) {
@@ -83,6 +84,7 @@ class GameController extends ChangeNotifier {
     notifyListeners();
   }
 
+  // Cargar y reproducir música de fondo en bucle
   void playMusic() async {
     try {
       await musicPlayer.setReleaseMode(ReleaseMode.loop);
@@ -90,10 +92,12 @@ class GameController extends ChangeNotifier {
     } catch (e) {}
   }
 
+  // Detener la música de fondo
   void stopMusic() {
     musicPlayer.stop();
   }
 
+  // Reposicionar el portal de salida aleatoriamente
   void randomizePortal() {
     Random r = Random();
     portalX = r.nextDouble() * (boxWidth - portalSize);
@@ -103,10 +107,12 @@ class GameController extends ChangeNotifier {
     }
   }
 
+  // Cálculo de distancia euclidiana para colisiones
   double dist(double x1, double y1, double x2, double y2) {
     return sqrt(pow(x2 - x1, 2) + pow(y2 - y1, 2));
   }
 
+  // Generar partículas de fondo tipo Matrix
   void initParallax() {
     Random r = Random();
     backgroundBits.clear();
@@ -120,12 +126,14 @@ class GameController extends ChangeNotifier {
     }
   }
 
+  // Recuperar registro de profundidad máxima
   Future<void> loadHighScore() async {
     final prefs = await SharedPreferences.getInstance();
     highScore = prefs.getInt('high_score') ?? 0;
     notifyListeners();
   }
 
+  // Persistir nueva profundidad máxima alcanzada
   Future<void> saveHighScore() async {
     if (depth > highScore) {
       final prefs = await SharedPreferences.getInstance();
@@ -135,12 +143,14 @@ class GameController extends ChangeNotifier {
     }
   }
 
+  // Ejecutar efectos de sonido instantáneos
   void playSound(String fileName) async {
     try {
       await sfxPlayer.play(AssetSource('audio/$fileName'));
     } catch (e) {}
   }
 
+  // Inicializar variables para una nueva sesión
   void startGame() {
     tuxX = boxWidth / 2 - tuxSize / 2;
     tuxY = boxHeight / 2 - tuxSize / 2;
@@ -163,22 +173,18 @@ class GameController extends ChangeNotifier {
     notifyListeners();
   }
 
+  // Traducir input de sensores a coordenadas de movimiento
   void updateTuxPosition(double eventX, double eventY) {
     if (isGameOver || isPaused) return;
 
-    // Fixed sensitivity logic
-    // We use a high base sensitivity and multiply by speedMultiplier
-    // We avoid diverging code paths between modes to prevent the "heavy" feeling
     double sensitivityGain = 12.0 * speedMultiplier; 
     
     double adjustedX = eventX - offsetX;
     double adjustedY = eventY - offsetY;
 
-    // Unified motion: direct response with subtle momentum damping
     double targetVX = -adjustedX * sensitivityGain;
     double targetVY = adjustedY * sensitivityGain;
 
-    // Smoothler interpolation (lerping toward target)
     tuxX += targetVX;
     tuxY += targetVY;
 
@@ -187,11 +193,13 @@ class GameController extends ChangeNotifier {
     notifyListeners();
   }
 
+  // Bucle principal de actualización de frames y lógica
   void updateGame() {
     if (isGameOver || isPaused) return;
 
     frameCount++;
     
+    // Animar fondo estético
     for (var bit in backgroundBits) {
       bit.y += bit.speed;
       if (bit.y > boxHeight) bit.y = -10;
@@ -200,9 +208,11 @@ class GameController extends ChangeNotifier {
     double difficultyFactor = 1.0 + (depth * 0.05);
     double currentSpawnRate = (baseSpawnRate / difficultyFactor).clamp(10, 60);
 
+    // Invocar nuevas entidades según frecuencia
     if (frameCount % currentSpawnRate.toInt() == 0) spawnEnemy();
     if (frameCount % 300 == 0) spawnPowerup();
 
+    // Actualizar trayectorias de proyectiles
     for (var p in List.from(projectiles)) {
       p.x += p.vx;
       p.y += p.vy;
@@ -212,6 +222,7 @@ class GameController extends ChangeNotifier {
       }
     }
 
+    // Gestionar movimiento de enemigos y colisiones con Tux
     for (var e in List.from(enemies)) {
       e.update(difficultyFactor, tuxX, tuxY);
       if (e.y > boxHeight + 150 || e.y < -150 || e.x < -150 || e.x > boxWidth + 150) {
@@ -237,6 +248,7 @@ class GameController extends ChangeNotifier {
         }
       }
 
+      // Detectar impacto de proyectiles en enemigos
       for (var p in List.from(projectiles)) {
         if (Rect.fromLTWH(e.x, e.y, e.size, e.size)
             .overlaps(Rect.fromLTWH(p.x, p.y, 20, 20))) {
@@ -250,6 +262,7 @@ class GameController extends ChangeNotifier {
       }
     }
 
+    // Procesar recolección de powerups
     for (var pw in List.from(powerups)) {
       pw.y += 2 * difficultyFactor;
       if (pw.y > boxHeight) powerups.remove(pw);
@@ -262,6 +275,7 @@ class GameController extends ChangeNotifier {
       }
     }
 
+    // Validar entrada al portal para avanzar de profundidad
     if (Rect.fromLTWH(tuxX, tuxY, tuxSize, tuxSize)
         .overlaps(Rect.fromLTWH(portalX, portalY, portalSize, portalSize))) {
       nextLevel();
@@ -269,6 +283,7 @@ class GameController extends ChangeNotifier {
     notifyListeners();
   }
 
+  // Incrementar dificultad y recompensas al cambiar de nivel
   void nextLevel() {
     depth++;
     score += 100;
@@ -276,6 +291,7 @@ class GameController extends ChangeNotifier {
     playSound('level_up.wav');
   }
 
+  // Generar nuevos enemigos en los bordes del área
   void spawnEnemy() {
     Random r = Random();
     int type = r.nextInt(6);
@@ -305,6 +321,7 @@ class GameController extends ChangeNotifier {
     }
   }
 
+  // Crear items de ayuda en posiciones aleatorias
   void spawnPowerup() {
     Random r = Random();
     int type = r.nextInt(5);
@@ -312,23 +329,26 @@ class GameController extends ChangeNotifier {
     powerups.add(Powerup(x, -50, type));
   }
 
+  // Activar efectos según el item recolectado
   void applyPowerup(int type) {
     switch (type) {
-      case 0: isShielded = true; break;
+      case 0: isShielded = true; break; // Debian: Escudo
       case 1: 
         attackLevel++; 
         isShootingEnabled = true; 
-        break; 
-      case 2: speedMultiplier = 1.9; break; // Slightly higher
-      case 3: useUbuntuPower(); break;
-      case 4: lives = (lives + 1).clamp(0, 5); break;
+        break; // Fedora: Nivel de ataque
+      case 2: speedMultiplier = 1.9; break; // Arch: Alta sensibilidad
+      case 3: useUbuntuPower(); break; // Ubuntu: Limpiar pantalla
+      case 4: lives = (lives + 1).clamp(0, 5); break; // Mint: Vida extra
     }
   }
 
+  // Eliminar todos los enemigos activos
   void useUbuntuPower() {
     enemies.clear();
   }
 
+  // Lanzar proyectil hacia la coordenada de contacto
   void shootToward(double tapX, double tapY) {
     if (isShootingEnabled && !isGameOver && !isPaused) {
       double startX = tuxX + tuxSize / 2;
@@ -357,6 +377,7 @@ class GameController extends ChangeNotifier {
     notifyListeners();
   }
 
+  // Sincronizar offset del acelerómetro (opcional)
   void calibrate(double x, double y) {
     offsetX = x;
     offsetY = y;
