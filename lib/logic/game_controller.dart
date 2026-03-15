@@ -21,14 +21,15 @@ class GameController extends ChangeNotifier {
   // Character positions
   double tuxX = 0;
   double tuxY = 0;
-  double tuxSize = 60.0; // Doubled
+  double tuxSize = 60.0;
   bool isShielded = false;
   bool isShootingEnabled = false;
+  int attackLevel = 0;
   double speedMultiplier = 1.0;
   double inertiaX = 0;
   double inertiaY = 0;
 
-  // Portal (Hole) position
+  // Portal position
   double portalX = 0;
   double portalY = 0;
   double portalSize = 60.0;
@@ -38,24 +39,33 @@ class GameController extends ChangeNotifier {
   double offsetY = 0;
 
   // Game area constraints
-  double boxWidth = 600.0; // Scalable logical size
+  double boxWidth = 600.0;
   double boxHeight = 800.0;
 
-  // Entities & Pooling
+  // Entities
   List<Enemy> enemies = [];
   List<Powerup> powerups = [];
   List<Projectile> projectiles = [];
   final List<Projectile> projectilePool = [];
 
-  // Parallax Background
+  // Background
   List<BinaryBit> backgroundBits = [];
 
-  // Spawning logic
   int frameCount = 0;
   double baseSpawnRate = 60;
 
-  // Audio
-  final AudioPlayer audioPlayer = AudioPlayer();
+  // Audio Players
+  final AudioPlayer sfxPlayer = AudioPlayer();
+  final AudioPlayer musicPlayer = AudioPlayer();
+
+  final List<Color> gruvboxColors = [
+    const Color(0xfffabd2f), // Yellow
+    const Color(0xfffe8019), // Orange
+    const Color(0xff458588), // Blue
+    const Color(0xffb16286), // Purple
+    const Color(0xff8ec07c), // Aqua
+    const Color(0xfffb4934), // Red
+  ];
 
   GameController() {
     loadHighScore();
@@ -65,14 +75,29 @@ class GameController extends ChangeNotifier {
 
   void togglePause() {
     isPaused = !isPaused;
+    if (isPaused) {
+      musicPlayer.pause();
+    } else {
+      musicPlayer.resume();
+    }
     notifyListeners();
+  }
+
+  void playMusic() async {
+    try {
+      await musicPlayer.setReleaseMode(ReleaseMode.loop);
+      await musicPlayer.play(AssetSource('audio/music.wav'), volume: 0.5);
+    } catch (e) {}
+  }
+
+  void stopMusic() {
+    musicPlayer.stop();
   }
 
   void randomizePortal() {
     Random r = Random();
     portalX = r.nextDouble() * (boxWidth - portalSize);
     portalY = r.nextDouble() * (boxHeight - portalSize);
-    // Ensure portal is not too close to initial Tux position (center)
     if (dist(portalX, portalY, boxWidth/2, boxHeight/2) < 150) {
       randomizePortal();
     }
@@ -112,7 +137,7 @@ class GameController extends ChangeNotifier {
 
   void playSound(String fileName) async {
     try {
-      await audioPlayer.play(AssetSource('audio/$fileName'));
+      await sfxPlayer.play(AssetSource('audio/$fileName'));
     } catch (e) {}
   }
 
@@ -126,32 +151,36 @@ class GameController extends ChangeNotifier {
     isPaused = false;
     isShielded = false;
     isShootingEnabled = false;
+    attackLevel = 0;
     speedMultiplier = 1.0;
+    inertiaX = 0;
+    inertiaY = 0;
     enemies.clear();
     powerups.clear();
     projectiles.clear();
     randomizePortal();
+    playMusic();
     notifyListeners();
   }
 
   void updateTuxPosition(double eventX, double eventY) {
     if (isGameOver || isPaused) return;
 
-    double baseSens = 7.5; // Increased sensitivity (UX Improvement)
-    double currentSens = baseSens * speedMultiplier;
+    // Fixed sensitivity logic
+    // We use a high base sensitivity and multiply by speedMultiplier
+    // We avoid diverging code paths between modes to prevent the "heavy" feeling
+    double sensitivityGain = 12.0 * speedMultiplier; 
     
     double adjustedX = eventX - offsetX;
     double adjustedY = eventY - offsetY;
 
-    if (speedMultiplier > 1.0) {
-      inertiaX = (inertiaX - adjustedX * 0.8).clamp(-currentSens * 6, currentSens * 6);
-      inertiaY = (inertiaY + adjustedY * 0.8).clamp(-currentSens * 6, currentSens * 6);
-      tuxX += inertiaX;
-      tuxY += inertiaY;
-    } else {
-      tuxX -= adjustedX * currentSens;
-      tuxY += adjustedY * currentSens;
-    }
+    // Unified motion: direct response with subtle momentum damping
+    double targetVX = -adjustedX * sensitivityGain;
+    double targetVY = adjustedY * sensitivityGain;
+
+    // Smoothler interpolation (lerping toward target)
+    tuxX += targetVX;
+    tuxY += targetVY;
 
     tuxX = tuxX.clamp(0.0, boxWidth - tuxSize);
     tuxY = tuxY.clamp(0.0, boxHeight - tuxSize);
@@ -201,6 +230,7 @@ class GameController extends ChangeNotifier {
           playSound('hit.wav');
           if (lives <= 0) {
             isGameOver = true;
+            stopMusic();
             saveHighScore();
             playSound('game_over.wav');
           }
@@ -209,7 +239,7 @@ class GameController extends ChangeNotifier {
 
       for (var p in List.from(projectiles)) {
         if (Rect.fromLTWH(e.x, e.y, e.size, e.size)
-            .overlaps(Rect.fromLTWH(p.x, p.y, 20, 20))) { // Larger hitboxes
+            .overlaps(Rect.fromLTWH(p.x, p.y, 20, 20))) {
           enemies.remove(e);
           projectiles.remove(p);
           projectilePool.add(p);
@@ -225,7 +255,7 @@ class GameController extends ChangeNotifier {
       if (pw.y > boxHeight) powerups.remove(pw);
 
       if (Rect.fromLTWH(tuxX, tuxY, tuxSize, tuxSize)
-          .overlaps(Rect.fromLTWH(pw.x, pw.y, pw.size * 2, pw.size * 2))) { // Larger powerups logic
+          .overlaps(Rect.fromLTWH(pw.x, pw.y, pw.size * 2, pw.size * 2))) {
         applyPowerup(pw.type);
         powerups.remove(pw);
         playSound('powerup.wav');
@@ -249,23 +279,19 @@ class GameController extends ChangeNotifier {
   void spawnEnemy() {
     Random r = Random();
     int type = r.nextInt(6);
-    double size = 50.0 + (depth * 1.5).clamp(0, 70); // Doubled size logic
+    double size = 50.0 + (depth * 1.5).clamp(0, 70);
 
     int edge = r.nextInt(4);
     double x, y, vx, vy;
     
     switch (edge) {
-      case 0: // Top
-        x = r.nextDouble() * boxWidth; y = -size;
+      case 0: x = r.nextDouble() * boxWidth; y = -size;
         vx = (r.nextDouble() - 0.5) * 4; vy = (r.nextDouble() * 3) + 2; break;
-      case 1: // Bottom
-        x = r.nextDouble() * boxWidth; y = boxHeight;
+      case 1: x = r.nextDouble() * boxWidth; y = boxHeight;
         vx = (r.nextDouble() - 0.5) * 4; vy = -(r.nextDouble() * 3) - 2; break;
-      case 2: // Left
-        x = -size; y = r.nextDouble() * boxHeight;
+      case 2: x = -size; y = r.nextDouble() * boxHeight;
         vx = (r.nextDouble() * 3) + 2; vy = (r.nextDouble() - 0.5) * 4; break;
-      default: // Right
-        x = boxWidth; y = r.nextDouble() * boxHeight;
+      default: x = boxWidth; y = r.nextDouble() * boxHeight;
         vx = -(r.nextDouble() * 3) - 2; vy = (r.nextDouble() - 0.5) * 4; break;
     }
 
@@ -289,8 +315,11 @@ class GameController extends ChangeNotifier {
   void applyPowerup(int type) {
     switch (type) {
       case 0: isShielded = true; break;
-      case 1: isShootingEnabled = true; break;
-      case 2: speedMultiplier = 1.8; break; // Enhanced Arch Powerup (Super Speed)
+      case 1: 
+        attackLevel++; 
+        isShootingEnabled = true; 
+        break; 
+      case 2: speedMultiplier = 1.9; break; // Slightly higher
       case 3: useUbuntuPower(); break;
       case 4: lives = (lives + 1).clamp(0, 5); break;
     }
@@ -312,12 +341,15 @@ class GameController extends ChangeNotifier {
         double vx = (dx / dist) * 15;
         double vy = (dy / dist) * 15;
         
+        Color shootColor = gruvboxColors[(attackLevel - 1) % gruvboxColors.length];
+
         if (projectilePool.isNotEmpty) {
           var p = projectilePool.removeLast();
           p.x = startX; p.y = startY; p.vx = vx; p.vy = vy;
+          p.color = shootColor;
           projectiles.add(p);
         } else {
-          projectiles.add(Projectile(startX, startY, vx: vx, vy: vy));
+          projectiles.add(Projectile(startX, startY, vx: vx, vy: vy, color: shootColor));
         }
         playSound('shoot.wav');
       }
@@ -333,7 +365,8 @@ class GameController extends ChangeNotifier {
 
   @override
   void dispose() {
-    audioPlayer.dispose();
+    sfxPlayer.dispose();
+    musicPlayer.dispose();
     super.dispose();
   }
 }

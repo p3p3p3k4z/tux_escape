@@ -45,6 +45,7 @@ class _GameScreenState extends State<GameScreen> {
   void dispose() {
     gameTimer?.cancel();
     accelerometerSubscription?.cancel();
+    controller.stopMusic();
     controller.dispose();
     super.dispose();
   }
@@ -58,31 +59,24 @@ class _GameScreenState extends State<GameScreen> {
           children: [
             // Top Bar
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
               child: Row(
                 children: [
-                  Container(
-                    decoration: BoxDecoration(
-                      border: Border.all(color: const Color(0xffb8bb26), width: 1),
-                      borderRadius: BorderRadius.circular(4),
-                    ),
-                    child: IconButton(
-                      icon: const Icon(Icons.chevron_left, color: Color(0xffebdbb2)),
-                      onPressed: () => Navigator.pop(context),
-                      tooltip: 'Regresar',
-                    ),
+                  IconButton(
+                    icon: const Icon(Icons.chevron_left, color: Color(0xffebdbb2), size: 30),
+                    onPressed: () => Navigator.pop(context),
                   ),
                   const Spacer(),
                   const Text(
                     "CONSOLA_REPARACIÓN",
-                    style: TextStyle(color: Color(0xff928374), fontSize: 14, fontWeight: FontWeight.bold, letterSpacing: 2),
+                    style: TextStyle(color: Color(0xff928374), fontSize: 13, fontWeight: FontWeight.bold, letterSpacing: 2),
                   ),
                   const Spacer(),
                   IconButton(
                     icon: Icon(
                       controller.isPaused ? Icons.play_circle_filled : Icons.pause_circle_filled,
                       color: const Color(0xffb8bb26),
-                      size: 40,
+                      size: 36,
                     ),
                     onPressed: controller.togglePause,
                   ),
@@ -92,27 +86,27 @@ class _GameScreenState extends State<GameScreen> {
             // HUD
             Container(
               margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 5),
-              padding: const EdgeInsets.all(15),
+              padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
                 color: const Color(0xff282828),
                 border: Border.all(color: const Color(0xff3c3836), width: 2),
                 boxShadow: [
-                  BoxShadow(color: const Color(0xffb8bb26).withOpacity(0.1), blurRadius: 10, spreadRadius: 2),
+                  BoxShadow(color: const Color(0xffb8bb26).withOpacity(0.1), blurRadius: 10, spreadRadius: 1),
                 ],
               ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  HudItem(label: "REGISTROS", value: controller.score.toString()),
+                  HudItem(label: "LOGS", value: controller.score.toString()),
                   HudItem(label: "NÚCLEOS", value: controller.lives.toString()),
-                  HudItem(label: "PROFUNDIDAD", value: controller.depth.toString()),
+                  HudItem(label: "PROFUNDO", value: controller.depth.toString()),
                 ],
               ),
             ),
             const SizedBox(height: 5),
             Text("NÚCLEO_MÁXIMO: ${controller.highScore}", 
-              style: const TextStyle(color: Color(0xff928374), fontSize: 13, fontFamily: 'monospace')),
-            const SizedBox(height: 15),
+              style: const TextStyle(color: Color(0xff928374), fontSize: 12, fontFamily: 'monospace')),
+            const SizedBox(height: 10),
             // Game Area
             Expanded(
               child: LayoutBuilder(
@@ -171,7 +165,7 @@ class _GameScreenState extends State<GameScreen> {
                               ),
                             ),
 
-                            // Entities (Scaled)
+                            // Entities
                             ...controller.enemies.map((e) => Positioned(
                               left: e.x * scale, top: e.y * scale, 
                               child: SizedBox(width: e.size * scale, height: e.size * scale, child: e.build())
@@ -183,8 +177,8 @@ class _GameScreenState extends State<GameScreen> {
                             ...controller.projectiles.map((p) => Positioned(
                               left: p.x * scale, top: p.y * scale, 
                               child: Container(
-                                width: 15 * scale, height: 15 * scale, 
-                                decoration: const BoxDecoration(color: Color(0xfffabd2f), shape: BoxShape.circle)
+                                width: 14 * scale, height: 14 * scale, 
+                                decoration: BoxDecoration(color: p.color, shape: BoxShape.circle)
                               )
                             )),
 
@@ -196,7 +190,14 @@ class _GameScreenState extends State<GameScreen> {
                                 width: controller.tuxSize * scale,
                                 height: controller.tuxSize * scale,
                                 decoration: BoxDecoration(
-                                  border: controller.isShielded ? Border.all(color: const Color(0xff83a598), width: 4 * scale) : null,
+                                  shape: controller.isShielded ? BoxShape.circle : BoxShape.rectangle,
+                                  boxShadow: controller.isShielded ? [
+                                    BoxShadow(
+                                      color: const Color(0xfffb4934).withOpacity(0.8),
+                                      blurRadius: 20 * scale,
+                                      spreadRadius: 8 * scale,
+                                    )
+                                  ] : null,
                                 ),
                                 child: Image.asset(
                                   'assets/sprites/tux.png',
@@ -211,7 +212,7 @@ class _GameScreenState extends State<GameScreen> {
                                 color: const Color(0xff1d2021).withOpacity(0.8),
                                 child: const Center(
                                   child: Text("SISTEMA_PAUSADO", 
-                                    style: TextStyle(color: Color(0xffb8bb26), fontSize: 36, fontWeight: FontWeight.bold, fontFamily: 'monospace')),
+                                    style: TextStyle(color: Color(0xffb8bb26), fontSize: 32, fontWeight: FontWeight.bold, fontFamily: 'monospace')),
                                 ),
                               ),
 
@@ -227,7 +228,7 @@ class _GameScreenState extends State<GameScreen> {
                 },
               ),
             ),
-            const SizedBox(height: 20),
+            const SizedBox(height: 20)
           ],
         ),
       ),
