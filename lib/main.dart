@@ -4,34 +4,29 @@ import 'screens/selection_screen.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
-  SystemChrome.setPreferredOrientations([
-    DeviceOrientation.portraitUp,
-    DeviceOrientation.landscapeLeft,
-    DeviceOrientation.landscapeRight,
-  ]);
-  runApp(const TuxEscapeApp());
+  SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
+  runApp(const TuxEscape());
 }
 
-class TuxEscapeApp extends StatelessWidget {
-  const TuxEscapeApp({super.key});
+class TuxEscape extends StatelessWidget {
+  const TuxEscape({super.key});
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'TuxEscape - Kernel Repair',
+      title: 'TuxEscape',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         brightness: Brightness.dark,
-        scaffoldBackgroundColor: Colors.black,
-        primaryColor: Colors.purple,
+        scaffoldBackgroundColor: const Color(0xff282828), // Gruvbox Dark0
+        colorScheme: const ColorScheme.dark(
+          primary: Color(0xffd65d0e), // Gruvbox Orange
+          secondary: Color(0xff8ec07c), // Gruvbox Aqua
+          surface: Color(0xff3c3836), // Gruvbox Dark1
+        ),
         textTheme: const TextTheme(
-          bodyLarge: TextStyle(color: Colors.white, fontFamily: 'monospace'),
-          bodyMedium: TextStyle(color: Colors.white, fontFamily: 'monospace'),
-          displayLarge: TextStyle(
-            color: Colors.purpleAccent,
-            fontWeight: FontWeight.bold,
-            fontFamily: 'monospace',
-          ),
+          bodyLarge: TextStyle(fontFamily: 'monospace', color: Color(0xffebdbb2)),
+          bodyMedium: TextStyle(fontFamily: 'monospace', color: Color(0xffebdbb2)),
         ),
       ),
       home: const SelectionScreen(),

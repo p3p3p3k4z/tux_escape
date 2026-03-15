@@ -13,7 +13,7 @@ class HudItem extends StatelessWidget {
         Text(
           label,
           style: const TextStyle(
-            color: Colors.purpleAccent,
+            color: Color(0xfffe8019), // Gruvbox Orange
             fontSize: 12,
             fontFamily: 'monospace',
           ),
@@ -21,8 +21,8 @@ class HudItem extends StatelessWidget {
         Text(
           value,
           style: const TextStyle(
-            color: Colors.white,
-            fontSize: 20,
+            color: Color(0xffebdbb2), // Gruvbox Light
+            fontSize: 24,
             fontWeight: FontWeight.bold,
             fontFamily: 'monospace',
           ),

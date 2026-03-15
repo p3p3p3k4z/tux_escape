@@ -1,4 +1,5 @@
 class Projectile {
   double x, y;
-  Projectile(this.x, this.y);
+  double vx, vy;
+  Projectile(this.x, this.y, {this.vx = 0, this.vy = -10});
 }
