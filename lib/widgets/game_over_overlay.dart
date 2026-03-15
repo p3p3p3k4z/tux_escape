@@ -9,44 +9,57 @@ class GameOverOverlay extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      color: const Color(0xff282828).withOpacity(0.95), // Gruvbox Dark
+      color: const Color(0xff1d2021).withOpacity(0.97),
       child: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const Text(
-              "ERROR_CRÍTICO: KERNEL_PANIC",
-              style: TextStyle(
-                color: Color(0xffcc241d), // Gruvbox Red
-                fontSize: 28,
-                fontWeight: FontWeight.bold,
-                fontFamily: 'monospace',
+        child: Padding(
+          padding: const EdgeInsets.all(30.0),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const Icon(Icons.error_outline, color: Color(0xfffb4934), size: 100),
+              const SizedBox(height: 20),
+              const Text(
+                "¡FALLO CRÍTICO!",
+                style: TextStyle(
+                  color: Color(0xfffb4934),
+                  fontSize: 32,
+                  fontWeight: FontWeight.w900,
+                  fontFamily: 'monospace',
+                  letterSpacing: 2,
+                ),
+                textAlign: TextAlign.center,
               ),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 10),
-            Text(
-              "DATOS_PERDIDOS: PROFUNDIDAD_$depth",
-              style: const TextStyle(
-                color: Color(0xffebdbb2),
-                fontFamily: 'monospace',
+              const SizedBox(height: 10),
+              Text(
+                "EL KERNEL HA PANICADO\nPROFUNDIDAD ALCANZADA: $depth",
+                style: const TextStyle(
+                  color: Color(0xffebdbb2),
+                  fontFamily: 'monospace',
+                  height: 1.5,
+                  fontSize: 16,
+                ),
+                textAlign: TextAlign.center,
               ),
-            ),
-            const SizedBox(height: 40),
-            ElevatedButton(
-              onPressed: onRestart,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xfffb4934), // Gruvbox Bright Red
-                foregroundColor: const Color(0xff282828),
-                shape: const BeveledRectangleBorder(),
-                padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 20),
+              const SizedBox(height: 60),
+              SizedBox(
+                width: double.infinity,
+                height: 60,
+                child: ElevatedButton(
+                  onPressed: onRestart,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xfffb4934),
+                    foregroundColor: const Color(0xff1d2021),
+                    shape: const BeveledRectangleBorder(),
+                    elevation: 10,
+                  ),
+                  child: const Text(
+                    "REINICIAR_KERNEL",
+                    style: TextStyle(fontWeight: FontWeight.w900, fontFamily: 'monospace', fontSize: 20),
+                  ),
+                ),
               ),
-              child: const Text(
-                "REINICIAR_SISTEMA",
-                style: TextStyle(fontWeight: FontWeight.bold, fontFamily: 'monospace'),
-              ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

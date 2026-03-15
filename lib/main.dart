@@ -18,9 +18,9 @@ class TuxEscape extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         brightness: Brightness.dark,
-        scaffoldBackgroundColor: const Color(0xff282828), // Gruvbox Dark0
+        scaffoldBackgroundColor: const Color(0xff1d2021), // Gruvbox Hard Dark
         colorScheme: const ColorScheme.dark(
-          primary: Color(0xffd65d0e), // Gruvbox Orange
+          primary: Color(0xffb8bb26), // Gruvbox Green (Bright)
           secondary: Color(0xff8ec07c), // Gruvbox Aqua
           surface: Color(0xff3c3836), // Gruvbox Dark1
         ),

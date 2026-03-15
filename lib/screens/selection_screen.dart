@@ -33,31 +33,32 @@ class _SelectionScreenState extends State<SelectionScreen> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(Icons.code, color: Color(0xffd65d0e), size: 100),
-            const SizedBox(height: 20),
+            const Icon(Icons.terminal, color: Color(0xffb8bb26), size: 120), // Green Terminal Icon
+            const SizedBox(height: 30),
             const Text(
               'TuxEscape',
               style: TextStyle(
-                fontSize: 64,
-                fontWeight: FontWeight.bold,
+                fontSize: 72,
+                fontWeight: FontWeight.w900,
                 color: Color(0xffebdbb2),
                 fontFamily: 'monospace',
-                letterSpacing: -2,
+                letterSpacing: -4,
               ),
             ),
             const Text(
-              '[ REPARANDO KERNEL_V2 ]',
+              'REPARANDO NÚCLEO DEL SISTEMA',
               style: TextStyle(
-                fontSize: 16,
-                letterSpacing: 4,
-                color: Color(0xfffe8019),
+                fontSize: 18,
+                letterSpacing: 6,
+                color: Color(0xffb8bb26),
                 fontFamily: 'monospace',
+                fontWeight: FontWeight.bold,
               ),
             ),
-            const SizedBox(height: 100),
+            const SizedBox(height: 120),
             SizedBox(
-              width: 250,
-              height: 60,
+              width: 280,
+              height: 70,
               child: ElevatedButton(
                 onPressed: () {
                   Navigator.push(
@@ -66,22 +67,30 @@ class _SelectionScreenState extends State<SelectionScreen> {
                   );
                 },
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xffd65d0e),
-                  foregroundColor: const Color(0xff282828),
-                  elevation: 5,
+                  backgroundColor: const Color(0xffb8bb26), // Green
+                  foregroundColor: const Color(0xff1d2021),
+                  elevation: 10,
+                  shadowColor: const Color(0xffb8bb26).withOpacity(0.5),
                   shape: const BeveledRectangleBorder(),
                 ),
-                child: const Text(
-                  'MONTAR /INICIAR',
-                  style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, fontFamily: 'monospace'),
+                child: const Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(Icons.bolt),
+                    SizedBox(width: 10),
+                    Text(
+                      'MONTAR /INICIAR',
+                      style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, fontFamily: 'monospace'),
+                    ),
+                  ],
                 ),
               ),
             ),
-            const SizedBox(height: 40),
+            const SizedBox(height: 50),
             const Text(
-              "SENSORES: ACTIVOS\nTOCA PARA DISPATCH_PATCH()",
+              "SISTEMA DE SENSORES: ACTIVO\nDISPATCH_PATCH(TAP_INPUT)",
               textAlign: TextAlign.center,
-              style: TextStyle(color: Color(0xff928374), fontSize: 12, fontFamily: 'monospace'),
+              style: TextStyle(color: Color(0xff928374), fontSize: 13, fontFamily: 'monospace', height: 1.5),
             ),
           ],
         ),

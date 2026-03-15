@@ -137,18 +137,20 @@ class GameController extends ChangeNotifier {
   void updateTuxPosition(double eventX, double eventY) {
     if (isGameOver || isPaused) return;
 
-    double sens = 4.0 * speedMultiplier; // Increased sensitivity
+    double baseSens = 7.5; // Increased sensitivity (UX Improvement)
+    double currentSens = baseSens * speedMultiplier;
+    
     double adjustedX = eventX - offsetX;
     double adjustedY = eventY - offsetY;
 
     if (speedMultiplier > 1.0) {
-      inertiaX = (inertiaX - adjustedX * 0.6).clamp(-sens * 6, sens * 6);
-      inertiaY = (inertiaY + adjustedY * 0.6).clamp(-sens * 6, sens * 6);
+      inertiaX = (inertiaX - adjustedX * 0.8).clamp(-currentSens * 6, currentSens * 6);
+      inertiaY = (inertiaY + adjustedY * 0.8).clamp(-currentSens * 6, currentSens * 6);
       tuxX += inertiaX;
       tuxY += inertiaY;
     } else {
-      tuxX -= adjustedX * sens;
-      tuxY += adjustedY * sens;
+      tuxX -= adjustedX * currentSens;
+      tuxY += adjustedY * currentSens;
     }
 
     tuxX = tuxX.clamp(0.0, boxWidth - tuxSize);
@@ -288,7 +290,7 @@ class GameController extends ChangeNotifier {
     switch (type) {
       case 0: isShielded = true; break;
       case 1: isShootingEnabled = true; break;
-      case 2: speedMultiplier = 1.3; break;
+      case 2: speedMultiplier = 1.8; break; // Enhanced Arch Powerup (Super Speed)
       case 3: useUbuntuPower(); break;
       case 4: lives = (lives + 1).clamp(0, 5); break;
     }

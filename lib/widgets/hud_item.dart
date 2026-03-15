@@ -11,19 +11,22 @@ class HudItem extends StatelessWidget {
     return Column(
       children: [
         Text(
-          label,
+          label.toUpperCase(),
           style: const TextStyle(
-            color: Color(0xfffe8019), // Gruvbox Orange
-            fontSize: 12,
+            color: Color(0xffb8bb26), // Cyber Green
+            fontSize: 13,
+            fontWeight: FontWeight.bold,
             fontFamily: 'monospace',
+            letterSpacing: 1.2,
           ),
         ),
+        const SizedBox(height: 4),
         Text(
           value,
           style: const TextStyle(
-            color: Color(0xffebdbb2), // Gruvbox Light
-            fontSize: 24,
-            fontWeight: FontWeight.bold,
+            color: Color(0xffebdbb2),
+            fontSize: 26,
+            fontWeight: FontWeight.w900,
             fontFamily: 'monospace',
           ),
         ),
